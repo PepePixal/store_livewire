@@ -350,6 +350,34 @@ En la clase del componente app/Livewire/Products/Create.php, despues de guardar 
 En la vista /views/livewire/products/index.blade.php, sobre la tabla de listado de productos, definir un condicional para que si existe la variable de sesión flash 'success', se muestre la alerta success con el contenido recibido de la variable.
 El código html de la alerta lo obtendremos de la librería Penguinui, con la Alert Dismiss Functionality, https://www.penguinui.com/components/alert  
 
+--- 
+
+ABSTRACCIÓN de la validación
+
+https://livewire.laravel.com/docs/3.x/forms#extracting-a-form-object
+
+Para reducir y simplificar el código del componente livewire/products/Create.php, podemos extraer la parte del código que realiza la validación, a un nuevo objeto o clase form.
+
+- Crear nuevo objeto clase form, llamado ProductForm:
+	php artisan livewire:form ProductForm
+
+Esto genera el directorio Forms y el archivo app/Livewire/Forms/ProductForm.php con la clase ProductForm que extiende de Livewire/Form
+
+- Mover el código de validación al nuevo componente ProductForm.php, tanto las propiedades como el método, cambiar el nombre al método, ponerle como nombre save() 
+
+- En la clase Create, llamar al método ProductForm con:
+	public ProductForm $form;
+
+- En el método store() llamar al nuevo método save() del nuevo component ProductForm.php
+	$this->form->save();
+
+- En la vista views/livewire/products/create.blade.php, agregar tanto al wire:model= como al name= de cada input, el valor 'form.name', para indicar donde enviar la info para validar y guardar:
+        <x-form.input wire:model='form.name' label="Name" name="form.name" placeholder="Enter your name" />
+
+
+
+
+
 
 
 	

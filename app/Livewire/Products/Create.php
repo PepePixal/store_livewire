@@ -8,13 +8,14 @@ use Livewire\Component;
 
 class Create extends Component
 {
-    //llamada a la clase ProductForm, que contiene la validación de los datos del formulario
+    //Declara una propiedad pública $form de tipo ProductForm.
+    //Esta instancia gestiona la validación y los datos del formulario.
     public ProductForm $form;
 
     public function store()
     {
-        // Llamada al método save de la clase ProductForm,
-        // para validar y guardar el producto en la base de datos
+        // Llamada al método save() de la clase ProductForm,
+        // que valida y guarda el producto en la base de datos
         $this->form->save();
 
         //variable de sesión flash 'success' y su valor, para mostrar mensaje en la vista index
