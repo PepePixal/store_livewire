@@ -2,28 +2,20 @@
 
 namespace App\Livewire\Products;
 
+use App\Livewire\Forms\ProductForm;
 use App\Models\Product;
 use Livewire\Component;
 
 class Create extends Component
 {
-    public $name;
-    public $price;
-    public $stock = 0;
-    public $description;
+    //llamada a la clase ProductForm, que contiene la validación de los datos del formulario
+    public ProductForm $form;
 
     public function store()
     {
-        //validar los datos del formulario con el método validate de Livewire
-        $validated = $this->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'description' => 'nullable|string|max:1000',
-        ]);
-
-        //crear el producto en la base de datos, con el modelo Product y los datos validados
-        Product::create($validated);
+        // Llamada al método save de la clase ProductForm,
+        // para validar y guardar el producto en la base de datos
+        $this->form->save();
 
         //variable de sesión flash 'success' y su valor, para mostrar mensaje en la vista index
         session()->flash('success', 'creado con éxito.');
