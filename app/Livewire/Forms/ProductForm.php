@@ -22,7 +22,7 @@ class ProductForm extends Form
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
-            'description' => 'nullable|string|max:250',
+            'description' => 'nullable|string|max:500',
         ]);
 
         //crear el producto en la base de datos, con el modelo Product y los datos validados
