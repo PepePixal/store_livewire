@@ -1,0 +1,399 @@
+
+Laravel 12 CRUD con componentes de Livewire 
+
+Julián Grisales
+
+https://www.youtube.com/watch?v=uTZ_EvJdtf0
+
+Entorno de desarrollo: Laravel Herd
+Nombre del proyecto: store_livewire
+Path: C:\Users\Pepe\Herd\store_livewire
+
+Levantar el servicio del sistema: MySQL80
+
+Cargar el compilador VITE con: npm run dev
+
+---
+
+Tecnologías usadas:
+Laravel: https://laravel.com/
+Livewire: https://livewire.laravel.com/
+Flux: https://fluxui.dev/
+Pinguin UI: https://www.penguinui.com/ alternativa de Flux
+
+---
+
+Instalación:
+- abrir terminal en: C:\Users\Pepe\Herd
+- comando: laravel new store_livewire
+- starter kit: livewire
+- authentication: laravel
+- Laravel Volt: no
+- test: Pest
+- run npm: yes
+
+Edición con VSC:
+PS C:\Users\Pepe\Herd\store_livewire> code .
+
+Ejecución en el navegador (con herd levantado):
+http://store_livewire.test
+
+pepe@pepe.com
+*********
+
+---
+
+Agregar estilos css de tema, de la librería Pinguin UI, al tema del proyecto:
+Los estilos css del tema del proyecto que vienen por defecto con la instalación de livewire, son los de la libreriía Flux.
+Podemos agregar los estilos css de la librería Pinguin UI al tema para poder usar sus componentes.
+- https://www.penguinui.com/theme , seleccionar un tema, personalizarlo y copiar el código css generado (boton CSS bajo derecha), solo el código dentro de @theme{
+- eiditar el archivo resources/css/app.css y agregar el código css de Penguinui, dentro de @theme {, debajo del que ya existe de Flux.
+- Probar algún componente de la librería Penguinui, copiando y pengando su código html en la vista dashboard.blade.php del proyecto. 
+Recordar que el navegador aplique el estilo css, cargar el compilador VITE en un terminal del proyecto con: npm run dev
+
+---
+
+Crear el modelo Product con su migración y su factory: php artisan make:model Product -mf
+- En la migración crear las columnas de la tabla products
+- En el model Product agregar los campos para la migración masiva
+- En el ProductFactory definir los campos y las reglas para crear registros aleatorios (fake) de prueba en la tabla products
+
+---
+
+Crear productos en la base de datos sqlite, desde la consola a través de tinker:
+- comprobar en el archivo .env que la conexión a la BD es: DB_CONNECTION=sqlite
+- comprobar el estado de las migraciones con: php artisan migrate:status
+- si falta migrar la tabla products a la BD, ejecutar la migración con: php artisan migrate
+
+El comando tinker abre una consola interactiva que nos permite ejecutar código php directamente sobre el proyecto
+- comando: php artisan tinker
+- código en la consola: App\Models\Product::factory(100)->create()
+Esto creará 100 productos aleatorios de prueba en la tabla products de la BD, siguiendo la configuración del ProductFactory
+
+Para ver las tablas y el contenido de la base de datos sqlite del proyecto, podemos crear una nueva conexión con TablePlus, el archivo dababase.sqlite está en C:\Users\Pepe\Herd\store_livewire\database\database.sqlite
+
+---
+
+COMPONENTES de livewire:
+
+Un Controller (controlador) es para peticiones HTTP tradicionales (estáticas), mientras que un Componente de Livewire es para interfaces interactivas y reactivas (dinámicas).
+
+Diferencias clave:
+
+1. El Ciclo de Vida (Cómo funcionan):
+
+Controller: Sigue el modelo tradicional de "Petición -> Respuesta". Cuando haces clic en un enlace, el navegador envía una petición, el controlador procesa los datos y devuelve una vista completa. Si quieres actualizar algo, tienes que recargar la página.
+
+Livewire: Funciona mediante AJAX de forma transparente. Cuando interactúas con un componente (presionas un botón, escribes en un input), Livewire envía una pequeña petición al servidor sin recargar la página, ejecuta el código y actualiza solo la parte del HTML que cambió.
+
+2. Comparativa Directa:
+
+Característica		Controller (Tradicional)					Componente Livewire
+Estado			No tiene estado (se olvida de todo tras enviar la vista).	Tiene estado (mantiene el valor de las variables mientras el componente está en
+											pantalla).
+Interactividad		Requiere JavaScript manual (o recargar página).			Reactividad automática "tipo React" pero escrita en PHP.RutasSe definen en web.php.
+											Puede ser una página completa (con ruta) o un pequeño bloque dentro de otra vista.
+Uso ideal		Páginas estáticas, APIs, o procesos simples.			Formularios complejos, buscadores en tiempo real, dashboards.
+
+
+*** Crear un COMPONENTE Livewire:
+
+- Crear un componente de livewire, que se llame Index dentro de una carpeta que se llame Products:
+	php artisan make:livewire Products/Index 
+
+Esto crea automáticamente,
+la CLASS: app/Livewire/Products/Index.php
+y la vista VIEW:  /resources/views/livewire/products/index.blade.php
+
+- Definir algo como un mensaje con <h2> en la vista /views/livewire/products/index.blade.php para que la vista muestre algo al probar.
+Las vistas de componentes tipo full-page Component creados con livewire, siempre utilizarán el layout (platilla) de la aplicación, en views/compnents/layouts/app.blade.php, sin necesidad de envolverlas dichas vistas en un <x-layouts.app>...</x.layouts.app>
+
+1. Componente como "Página Completa" (Full-page Component)
+Si configuras una ruta directamente al componente en tu archivo routes/web.php, así: Route::get('/perfil', App\Livewire\PerfilUsuario::class);
+Se renderiza dentro de un Layout base (por defecto es resources/views/components/layouts/app.blade.php).
+El "hueco": Livewire busca una variable llamada $slot en ese layout e inyecta el contenido del componente ahí.
+
+2. Componente "Incrustado" (Inline Component)
+Si quieres que el componente sea solo una parte de una página (como un buscador o un formulario de comentarios), lo insertas dentro de una vista normal de Blade (que a su vez fue llamada por un Controller):
+	<div>
+    		<h1>Bienvenido a mi blog</h1>
+        		<livewire:buscador-articulos /> 
+    		<p>Resto del contenido...</p>
+	</div>
+
+- Crear ruta en routes/web.php:
+	Route::get('products', Index::class)->name('products.index');
+
+Requiere importar la clase creada por livewire:
+	use App\Livewire\Products\Index;
+
+- Crear un enlace en la sidebar, debajo del enlace Dashboard, que envíe a la ruta products.index
+	<flux:navlist.item 
+		icon="computer-desktop" :href="route('products.index')" :current="request()->routeIs('prouducts.index')" wire:navigate>{{ __('Products') }}
+	</flux:navlist.item>
+
+wire:navigate es una de las funcionalidades más potentes y "mágicas" de las versiones recientes de Livewire (v3+). 
+Sirve para convertir tu aplicación Laravel en una SPA (Single Page Application) sin necesidad de usar frameworks complejos como Vue o React.
+Con wire:navigate, cuando haces clic en un enlace, Livewire no permite que la página se recargue por completo. En su lugar:
+	Busca el contenido de la nueva página en segundo plano (vía AJAX).
+	Cambia el HTML del cuerpo (<body>) de la página actual por el nuevo.
+	Actualiza la URL en la barra del navegador.
+	No recarga los assets (JS/CSS), lo que hace que la transición sea instantánea.
+
+¿Cómo se usa?
+Solo tienes que añadir el atributo a tus etiquetas de enlace de HTML:
+	<a href="/dashboard">Dashboard</a>
+	<a href="/dashboard" wire:navigate>Dashboard</a>
+
+Opciones avanzadas
+wire:navigate.hover: Esta es una "joya" de rendimiento. Cuando el usuario simplemente pone el ratón encima del enlace (sin hacer clic todavía), Livewire empieza a descargar la página en segundo plano. Para cuando el usuario hace clic, la página ya está lista y se muestra de inmediato.
+
+wire:persist: Si tienes algo que no quieres que cambie durante la navegación (por ejemplo, un reproductor de música que no debe detenerse o una barra de navegación), puedes envolverlo en un elemento con este atributo.
+
+¿Para qué sirve? (Principales beneficios)
+Velocidad percibida: La aplicación se siente extremadamente fluida y profesional, como si fuera una aplicación móvil.
+Menos consumo de datos: Solo se descarga el contenido que cambia, no todo el framework o los estilos de nuevo.
+Mantiene el estado: Puedes mantener elementos activos (como un chat abierto) mientras el usuario navega por otras secciones del sitio.
+
+¿Cuándo NO usarlo?
+Cuando el enlace te lleva a un sitio externo (ej. Google).
+Cuando el enlace descarga un archivo (ej. un PDF o Excel).
+En páginas que dependen de scripts de terceros muy antiguos que necesitan una recarga completa para inicializarse.
+
+El "Cuidado" importante
+Como la página no se recarga realmente, los scripts que tengas dentro de un <script> normal en tu HTML podrían no ejecutarse de nuevo al navegar.
+Para solucionar esto, Livewire ofrece eventos como livewire:navigated para que reinicialices tus scripts de JavaScript si es necesario.
+
+---
+
+*** MOSTRAR tabla con listado de todos los productos en la vista /livewire/products/index.blade.php
+
+Ejecutar: npm run dev, para que se ejecute el compilador de css Vite.
+
+En el componente livewire/products/index.php:
+- definir una propiedad, public $products;
+- crear el método mount() (motar):
+	public $products;
+	public function mount()
+	{
+		$this->products = Product::take(10)->get();
+	}
+Es como el constructor de una clase. Está función se ejecuta una sola vez, justo cuando el componente se crea por primera vez, antes de que se renderice la vista en el navegador. Se usa principalmente para:
+Recibir parámetros: Si pasas datos desde una vista Blade a tu componente (por ejemplo, el ID de un usuario), los recibes en el mount().
+Inicializar propiedades: Es el lugar ideal para consultar la base de datos y llenar las variables que tu componente necesita para mostrarse.
+Preparar datos: Realizar cálculos iniciales o formatear datos antes de que el usuario vea la pantalla.
+
+- en el método render(), retornar la vista blade del componente.
+Esta función se ejecuta en cada renderizado del componente, cada vez que hay un cambio en el componente.
+
+En la vista del componente, en views/livewire/products/index.blade.php:
+- Copiar el código html de una tabla, de la biblioteca de componentes https://www.penguinui.com/components/table y pegarlo en la vista,
+- definir el código para que en la tabla se muestren los productos obtenidos de la BD, en $products. Iterando con un @forelse..@empty..@endforelse
+
+---
+
+*** Paginación con livewire
+
+Siguiendo la documentación de livewire https://laravel-livewire.com/docs/2.x/pagination#custom-pagination-view
+
+En el componente livewire/products/index.php:
+- Para ver la paginación de 10 en 10 no son necesarios ni la propiedad $products ni el método mount().
+- Los productos paginados de a 10, se envían directamente a la vista. Requiere el trait use WithPagination; :
+
+	class Index extends Component
+	{
+		use WithPagination;
+
+		public function render()
+		{
+			return view('livewire.products.index', [
+				'products' => Product::paginate(10)
+			]);
+		}
+	}
+
+Con el método paginate(), el menú de paginación muestra; registros mostrados y restantes, cursor de paginación y números de página.
+Con el método simplePaginate(), el menú de paginación solo muestra;  los botones  << Previous y Next >> 
+
+
+En la vista del componente, en views/livewire/products/index.blade.php:
+- Agregar el menú de paginación, justo después de la tabla con el método links():
+
+	{{ $products->links() }}
+
+---
+
+*** CREAR nuevos productos
+
+- Crear un componente de livewire, que se llame Create dentro de una carpeta que se llame Products:
+	php artisan make:livewire Products/Create 
+
+Esto crea automáticamente,
+la CLASS: app/Livewire/Products/Create.php
+y la vista VIEW:  /resources/views/livewire/products/create.blade.php
+
+- En la vista /views/livewire/products/create.blade.php, crear un formulario, tomando los inputs de la librería https://www.penguinui.com y personalizarlos.
+Las vistas de componentes tipo full-page Component creados con livewire, siempre utilizarán el layout (platilla) de la aplicación, en views/compnents/layouts/app.blade.php, sin necesidad de envolverlas dichas vistas en un <x-layouts.app>...</x.layouts.app>
+
+- Crear ruta en routes/web.php:
+	Route::get('products/create', Create::class)
+		->name('products.create');
+
+Requiere importar la clase creada por livewire:
+	use App\Livewire\Products\Create;
+
+Ya podemos ver el formulario en la url: http://store_livewire.test/products/create
+
+- En la vista /views/livewire/products/index.blade.php, sobre la tabla, crear un link con forma de botón, obtenido de la librería https://www.penguinui.com/components/link,
+que enlace a la ruta 'products.create'
+
+- En el componente app/Livewire/Products/Create.php, crear un método store() que guardará el registro con los datos del formulario en la BD.
+
+- En la vista /resources/views/livewire/products/create.blade.php, en el formulario pondremos la directiva de livewire:
+	
+	<form	wire:submit='store' ...
+	
+Con la directiva wire:submit=, cuando se pulse sobre el botón tipo submit del formulario, se ejecutará el método store() del componente clase Create.
+Previene el refresco de página: Por defecto, al enviar un formulario, el navegador recarga la página. wire:submit añade automáticamente un preventDefault() de JavaScript para que el envío ocurra de forma asíncrona (vía AJAX).
+Llama a una función: Busca en tu componente de Livewire (el archivo PHP) un método llamado public function store().
+Sincronización: Antes de ejecutar store(), Livewire se asegura de que todas las propiedades vinculadas con wire:model en los inputs estén actualizadas en el servidor.
+
+wire:submit.attr="disabled": Se puede añadir esto al botón, para que se desactive automáticamente mientras la función store se está ejecutando en el servidor, evitando que el usuario haga clic dos veces.
+
+---
+
+Crear un componente Laravel anónimo solo de vista:
+
+Como buena práctica, para evitar la repetición del código común de los <div> que contienen el <label> y el <input>, en el formulario del componente livewire create /views/livewire/products/create.blade.php, crearemos un componente de Laravel anónimo solo de vista (https://laravel.com/docs/12.x/blade#anonymous-components), que contendrá el código común que se repite, para reutilizarlo llamándolo desde el formulario, enviando los datos exclusivos de cada input.
+
+- Comando para crear la carpeta /Form/ y componente de vista anónio de Laravel llamado Input, en la carpeta /resources/views/components/ :
+	
+	php artisan make:component Form/Input --view
+
+En la nueva vista /views/components/form/input.blade.php:
+
+- Definimos los atributos que recibirá el componente anónimo, con los valores esclusivos de cada input que llame al componente:
+	
+	@props([
+	   'label',
+	    'name',  
+	])
+	
+- pegamos uno de los <div> con el <label> y el <input>, con código repetido, eliminamos el placeholder= y redefinimos el código como:
+
+	<div class="flex w-full max-w-xs flex-col gap-1 text-on-surface dark:text-on-surface-dark">
+		<label
+		    for="{{$name}}"
+		    class="w-fit pl-0.5 text-sm">
+		    {{$label}}
+		</label>
+
+		<!-- con {{$atributes}} el input podrá recibir cualquier atributo adicional que se le pase desde el componente padre -->
+		<input
+		    {{ $attributes }}
+		    id="{{$name}}" 
+		    name="{{$name}}"
+		    type="text" 
+		    class="w-full rounded-radius border border-outline bg-surface-alt px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75 dark:border-outline-dark dark:bg-surface-dark-alt/50 dark:focus-visible:outline-primary-dark" 
+		/>
+	</div>
+
+ 
+Desde el formulario en /views/livewire/products/create.blade.php, para cada input:
+
+- llamamos al componente Laravel 'input' que está en la carpeta /form/, enviando los valores para los atributos y el atributo placeholder:
+
+	<X-form.input label="Name" name="name" placeholder="Enter your name" />
+
+Sustituir los inputs con código repetido, por llamadas al componente .input, enviando la correspondiente información.
+
+---
+
+*** GUADAR un product en la BD
+
+En el componente app/Livewire/Products/Create.php:
+
+- En la class Create, definir las propiedades que se recibirán del formulario.
+
+- En el método store():
+	-- Validar los datos recibidos del formulario, con el método de Component validate() y almacenarlos en el array $validated.
+		https://livewire.laravel.com/docs/3.x/validation
+	-- Crear el producto en la base de datos, con el modelo Product y los datos validados en $validated
+	-- Crear una variable de sesión flash de un solo uso, con un nombre 'success' y su valor, para mostrar la alerta en la vista index:
+		session()->flash('success', 'Producto creado exitosamente.');
+	-- Redireccionar a la ruta livewire.products.index, sin que se recargue la página, con Livewire redirectRoute():
+		$this->redirectRoute('products.index', navigate: true);
+
+En la vista del componente, /views/livewire/products/create.blade.php:
+
+- En el formulario, para pasarle el valor de cada input del form, a la correspondiente propiedad de la class Create del componente, enlazar cada input del formulario con su propiedad (proceso Data Binding), con la directiva de livewire wire:model. Ejemplo para el input name:
+
+	<x-form.input wire:model='name' label="Name" name="name" placeholder="Enter your name" />
+
+El traspaso de la información se hará, de todos los inputs, cunado se pulse el botón submit del formulario.
+Si queremos que cada input traspase al información según el usuario va escribiendo, usaremos la directiva: 
+	wire:model.live=''
+
+Para que se muestren los errores de validación de los inputs, si los hay:
+- En el componente que creamos para no repetir el código en los inputs, resources/views/components/form/input.blade.php, agregar la validación de error y el mensaje:
+	@error($name)
+		<span class="text-sm text-red-600 dark:text-red-400">{{ $message }}</span>
+	@enderror
+Esto aplicará para los inputs que llamen al componente input.blade.php
+
+Para mostrar una alerta de éxito en la parte superior de la vista bladle.index.php, al retornar a la ruta index, tras guardar el registro:
+
+En la clase del componente app/Livewire/Products/Create.php, despues de guardar el producto y justo antes de redireccionar a la ruta index, crear una variable de sesión flash de un solo uso, enviando el nombre de la variable y su valor, para mostrar ne la alerta de la vista index:
+	
+	session()->flash('success', 'Producto creado exitosamente.');
+
+En la vista /views/livewire/products/index.blade.php, sobre la tabla de listado de productos, definir un condicional para que si existe la variable de sesión flash 'success', se muestre la alerta success con el contenido recibido de la variable.
+El código html de la alerta lo obtendremos de la librería Penguinui, con la Alert Dismiss Functionality, https://www.penguinui.com/components/alert  
+
+
+
+	
+	
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
