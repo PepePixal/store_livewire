@@ -352,7 +352,7 @@ El código html de la alerta lo obtendremos de la librería Penguinui, con la Al
 
 --- 
 
-ABSTRACCIÓN de la validación
+ABSTRACCIÓN de la validación y creación de producto:
 
 https://livewire.laravel.com/docs/3.x/forms#extracting-a-form-object
 
@@ -374,8 +374,22 @@ Esto genera el directorio Forms y el archivo app/Livewire/Forms/ProductForm.php 
 - En la vista views/livewire/products/create.blade.php, agregar tanto al wire:model= como al name= de cada input, el valor 'form.name', para indicar donde enviar la info para validar y guardar:
         <x-form.input wire:model='form.name' label="Name" name="form.name" placeholder="Enter your name" />
 
+---
 
+EDITAR y ACTUALIZAR un producto con un componente de livewire:
 
+- Crear un nuevo componente de livewire Products/Update:
+	php artisan make:livewire Products/Update
+Esto crea el componente Products/Update.php y la vista views/livewire/products/update.blade.php
+
+- Podemos borrar la vista update.blade.php y aprovechar la vista create.blade.php para renderizar el producto a editar.
+
+- En el componente Update, retornar la renderización de la vista con 'livewire.products.create'. 
+
+- Crear la ruta products/edit/{product} que requiere recibir un producto, en el archivo de rutas web, routes/web.php.
+
+- Crear el botón editar, agregando una columna al final de la tabla de listado de productos, en views/livewire/products/index.blade.php
+  Obtener el botón de la librería penguinui.com y definirle el enlace a la ruta products.edit
 
 
 

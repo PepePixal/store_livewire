@@ -40,6 +40,7 @@
                     <th scope="col" class="p-4">Stock</th>
                     <th scope="col" class="p-4">Price</th>
                     <th scope="col" class="p-4">Created At</th>
+                    <th scope="col" class="p-4">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-outline dark:divide-outline-dark">
@@ -51,6 +52,15 @@
                         <td class="p-4">{{$product->stock}}</td>
                         <td class="p-4">{{$product->price}}</td>
                         <td class="p-4">{{$product->created_at}}</td>
+                        <td class="p-4">
+                            <!-- wire:navigate para que livewire maneje la navegación sin recargar la página -->
+                            <a href="{{route('products.edit', $product)}}" wire:navigate>
+                                <!-- success Button -->
+                                <button type="button" class="whitespace-nowrap rounded-radius bg-success border border-success px-4 py-2 text-xs font-medium tracking-wide text-onSuccess transition hover:opacity-75 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success active:opacity-100 active:outline-offset-0 disabled:opacity-75 disabled:cursor-not-allowed dark:bg-success dark:border-success dark:text-onSuccess dark:focus-visible:outline-success">
+                                    Edit
+                                </button>
+                            </a>
+                        </td>
                     </tr>
                 {{-- si no hay productos --}}
                 @empty

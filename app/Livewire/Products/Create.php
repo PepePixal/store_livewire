@@ -3,12 +3,11 @@
 namespace App\Livewire\Products;
 
 use App\Livewire\Forms\ProductForm;
-use App\Models\Product;
 use Livewire\Component;
 
 class Create extends Component
 {
-    //Declara una propiedad pública $form de tipo ProductForm.
+    //Declara una propiedad pública $form, de tipo ProductForm.
     //Esta instancia gestiona la validación y los datos del formulario.
     public ProductForm $form;
 

@@ -3,6 +3,7 @@
 use Laravel\Fortify\Features;
 use App\Livewire\Products\Index;
 use App\Livewire\Products\Create;
+use App\Livewire\Products\Update;
 use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\TwoFactor;
@@ -43,3 +44,6 @@ Route::get('products', Index::class)
 
 Route::get('products/create', Create::class)
     ->name('products.create');
+
+Route::get('products/edit/{product}', Update::class)
+    ->name('products.edit'); 
