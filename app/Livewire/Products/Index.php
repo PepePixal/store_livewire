@@ -11,16 +11,18 @@ class Index extends Component
     //trait (rasgo o módulo) de livewire para paginación
     use WithPagination;
 
-    // definición de propiedad pública
-    // public $products;
+    //método para ELIMINAR un producto, con el botón eliminar de la vista
+    public function delete(Product $product)
+    {
+        //elimina el producto recibido como parámetro
+        $product->delete();
 
-    // función que se ejecuta solo una vez. Como un constructor
-    // public function mount()
-    // {
-    //     obtine get(), 10 registros de productos, con la clase del modelo Products
-    //     y los asigna a la propiedad pública $products
-    //     $this->products = Product::paginate(10);
-    // }
+        //mensaje flash de sesión para notificar que se borró el producto
+        session()->flash('success', 'Producto ELIMINADO correctamente.');
+
+        //redirigir a la misma página de productos
+        $this->redirectRoute('products.index', navigate: true);
+    }
 
     //función que se ejecuta en cada renderizado del componente, 
     //cada vez que hay un cambio en el componente

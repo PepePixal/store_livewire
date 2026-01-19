@@ -1,5 +1,5 @@
 
-Laravel 12 CRUD con componentes de Livewire 
+Laravel 12 CRUD con COMPONENTES de Livewire 
 
 Julián Grisales
 
@@ -20,6 +20,8 @@ Laravel: https://laravel.com/
 Livewire: https://livewire.laravel.com/
 Flux: https://fluxui.dev/
 Pinguin UI: https://www.penguinui.com/ alternativa de Flux
+Base de datos: SQLite
+Gestor local de base de datos TablePlus
 
 ---
 
@@ -391,10 +393,51 @@ Esto crea el componente Products/Update.php y la vista views/livewire/products/u
 - Crear el botón editar, agregando una columna al final de la tabla de listado de productos, en views/livewire/products/index.blade.php
   Obtener el botón de la librería penguinui.com y definirle el enlace a la ruta products.edit
 
+-
 
+Texto de un botón según la ruta activa:
 
-
+- Para que en el botón del formulario del producto, ponga 'Crear Producto' cuando se carga el formulario desde la ruta products.create, o ponga 'Editar Producto' cuando el formulario no se carga desde al ruta products.create , ponemos este código: 
 	
+	<button type="submit">
+		<!-- si la ruta actual es products.create, muestra "Create New Product" en el botón, si no, "Update Product" -->
+		{{ request()->routeIs('products.create') ? 'Create New Product' : 'Update Product' }}
+	</button>
+
+---
+
+ELIMINAR producto:
+
+Para eliminar un producto, en este proyecto, no necesitamos una ruta ni un componente con su vista, bastará con un método borrar y una ventana emergente o alerta para confirmar. El botón Eliminar tendrá el enlace al método.
+
+- En el componente livewire/products/Index.php, crear el método delete() para eliminar el producto.
+
+- Crear el botón Eliminar, al lado de Editar, en la tabla de listado de productos. Obtener el botón de la librería penguinui.com.
+Atributo wire:click al botón:
+Es un "escuchador de eventos" de Livewire. Le dice al navegador: "Cuando el usuario haga clic en este elemento, no recargues la página; en su lugar, envía una solicitud al servidor para ejecutar una función específica, enviando parámetro".
+	wire:click="delete({{ $product }})"
+
+- Definir alerta para la confirmación antes del borrado, con la directiva de livewire wire:confirm
+https://livewire.laravel.com/docs/4.x/wire-confirm
+
+	<button
+		wire:click="delete({{ $product }})"
+		wire:confirm="Estás seguro de borrar este producto?"
+		type="button"
+		Borrar
+	</button>
+
+Si queremos más seguridad y que el usuario tenga que teclear DELETE para confirmar el borrado.
+	
+	wire:confirm.prompt="Are you sure?\n\nType DELETE to confirm|DELETE"	
+
+--- 
+
+CREAR Usuarios desde la consola con el modelo User:
+
+- php artisan tinker
+- User::factory(10)->create()
+
 	
 	
 	
